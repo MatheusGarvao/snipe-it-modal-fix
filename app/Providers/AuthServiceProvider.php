@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\Accessory;
 use App\Models\Asset;
 use App\Models\AssetModel;
+use App\Models\CalendarEvent;
 use App\Models\Category;
 use App\Models\CheckoutRequest;
 use App\Models\Company;
@@ -20,6 +21,7 @@ use App\Models\Maintenance;
 use App\Models\MaintenanceType;
 use App\Models\Manufacturer;
 use App\Models\PredefinedKit;
+use App\Models\SavedSearch;
 use App\Models\Statuslabel;
 use App\Models\Supplier;
 use App\Models\User;
@@ -41,11 +43,13 @@ use App\Policies\MaintenancePolicy;
 use App\Policies\MaintenanceTypePolicy;
 use App\Policies\ManufacturerPolicy;
 use App\Policies\PredefinedKitPolicy;
+use App\Policies\SavedSearchPolicy;
 use App\Policies\StatuslabelPolicy;
 use App\Policies\SupplierPolicy;
 use App\Policies\UserPolicy;
 use Carbon\CarbonInterval;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Laravel\Passport\Console\ClientCommand;
 use Laravel\Passport\Console\InstallCommand;
@@ -59,7 +63,7 @@ class AuthServiceProvider extends ServiceProvider
      *
      * See SnipePermissionsPolicy for additional information.
      *
-     * @var array
+     * @var array<class-string, class-string>
      */
     protected $policies = [
         Accessory::class => AccessoryPolicy::class,
@@ -78,6 +82,7 @@ class AuthServiceProvider extends ServiceProvider
         Maintenance::class => MaintenancePolicy::class,
         MaintenanceType::class => MaintenanceTypePolicy::class,
         PredefinedKit::class => PredefinedKitPolicy::class,
+        SavedSearch::class => SavedSearchPolicy::class,
         Statuslabel::class => StatuslabelPolicy::class,
         Supplier::class => SupplierPolicy::class,
         User::class => UserPolicy::class,
@@ -89,6 +94,8 @@ class AuthServiceProvider extends ServiceProvider
      * Register any authentication / authorization services.
      *
      * @return void
+     *
+     * @SuppressWarnings("PHPMD.UnusedFormalParameter")
      */
     public function boot()
     {
@@ -105,6 +112,53 @@ class AuthServiceProvider extends ServiceProvider
         Passport::personalAccessTokensExpireIn(CarbonInterval::years($expirationYears));
 
         Passport::cookie(config('passport.cookie_name'));
+
+        // Snipe-IT's OAuth client subclass adds the approval workflow on top of Passport's base Client.
+        // Every Passport code path (ClientRepository, client:create commands,
+        // laravel/mcp DCR) reads/writes through this.
+        Passport::useClientModel(\App\Models\OAuthClient::class);
+
+        // Register the MCP scopes so Passport recognizes them during
+        // token issuance (OAuth consent and PATs). Tool-level
+        // enforcement lives in the SnipeMcpTool trait, which calls
+        // $user->tokenCan('mcp:read') (etc.) per request.
+        Passport::tokensCan(\App\Enums\McpScope::forPassport());
+
+        // Pre-MCP (Passport 13) upgrade PATs carry the old bigint client_id in their JWT
+        // aud claim, which no longer exists after the Passport v13 UUID
+        // migration. Swap Passport's TokenGuard for a subclass that
+        // falls back to oauth_access_tokens.client_id when the aud
+        // lookup misses. See App\Auth\CompatTokenGuard.
+        Auth::resolved(function ($auth): void {
+            $auth->extend('passport', function ($app, $name, array $config) {
+                return tap(new \App\Auth\CompatTokenGuard(
+                    $app->make(\League\OAuth2\Server\ResourceServer::class),
+                    new \Laravel\Passport\PassportUserProvider(
+                        Auth::createUserProvider($config['provider']),
+                        $config['provider']
+                    ),
+                    $app->make(\Laravel\Passport\ClientRepository::class),
+                    $app->make('encrypter'),
+                    $app->make('request')
+                ), function ($guard) use ($app) {
+                    $app->refresh('request', $guard, 'setRequest');
+                });
+            });
+        });
+
+        // Federated identity: a provider-agnostic OIDC bearer guard, layered
+        // alongside Passport via the `auth:oidc,api` multi-guard. Inert until
+        // config('oidc.enabled') is true, so this is purely additive.
+        // `$name` is unused: Laravel fixes the driver-closure signature as
+        // ($app, $name, $config), and the guard is named by config/auth.php.
+        Auth::extend('oidc', function ($app, $name, array $config) {
+            return new \App\Auth\OidcGuard(
+                Auth::createUserProvider($config['provider']),
+                $app['request'],
+                $app->make(\App\Services\Oidc\OidcTokenValidator::class),
+                $app->make(\App\Services\Oidc\OidcUserResolver::class),
+            );
+        });
 
         /**
          * BEFORE ANYTHING ELSE
@@ -203,6 +257,38 @@ class AuthServiceProvider extends ServiceProvider
                 || $user->can('checkout', Consumable::class)
                 || $user->can('checkout', Component::class)
                 || $user->can('checkout', License::class);
+        });
+
+        // True when the user has any read access to a "fleet item or
+        // person" the app treats as first-class inventory. Powers the
+        // calendar sidenav gate, the dashboard's coarse admission
+        // gate, and the widened lookup-endpoint gates on Companies /
+        // Locations / Categories / Recent Activity.
+        //
+        // Two source lists are combined: HasCalendarEvents adopters
+        // (Asset, License, Maintenance, User, CheckoutRequest) so a
+        // new adopter of the trait is picked up automatically for
+        // calendar surfaces. Plus the three primary checkoutables
+        // (Accessory, Consumable, Component) that are NOT
+        // HasCalendarEvents adopters today but are still first-class
+        // inventory types. Without the second list, an accessory-only
+        // viewer would fail this gate despite the name implying they
+        // shouldn't, and the calendar sidebar would still render an
+        // empty calendar for them safely since those three don't (yet)
+        // publish calendar events.
+        Gate::define('canViewUsersAndCheckoutables', function ($user) {
+            foreach (CalendarEvent::sourceModels() as $sourceClass) {
+                if ($user->can('view', $sourceClass)) {
+                    return true;
+                }
+            }
+            foreach ([Accessory::class, Consumable::class, Component::class] as $sourceClass) {
+                if ($user->can('view', $sourceClass)) {
+                    return true;
+                }
+            }
+
+            return false;
         });
 
         Gate::define('assets.view.encrypted_custom_fields', function ($user) {

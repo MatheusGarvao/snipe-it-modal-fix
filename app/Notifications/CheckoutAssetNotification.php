@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Helpers\Helper;
 use App\Models\Asset;
+use App\Models\Company;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Bus\Queueable;
@@ -37,9 +38,10 @@ class CheckoutAssetNotification extends Notification implements ShouldQueue
     public function __construct(
         public Asset $item,
         public $target,
-        public User $admin,
+        public ?User $admin,
         public $acceptance, // ???? what is this? (doesn't seem used)
-        public $note
+        public $note,
+        public Company|Setting $webhookSource,
     ) {
         if ($this->item->last_checkout) {
             $this->last_checkout = Helper::getFormattedDateObject($this->item->last_checkout, 'date',
@@ -61,17 +63,17 @@ class CheckoutAssetNotification extends Notification implements ShouldQueue
     {
         $notifyBy = [];
 
-        if (Setting::getSettings()->webhook_selected === 'google' && Setting::getSettings()->webhook_endpoint) {
+        if ($this->webhookSource->webhook_selected === 'google' && $this->webhookSource->webhook_endpoint) {
 
             $notifyBy[] = GoogleChatChannel::class;
         }
 
-        if (Setting::getSettings()->webhook_selected === 'microsoft' && Setting::getSettings()->webhook_endpoint) {
+        if ($this->webhookSource->webhook_selected === 'microsoft' && $this->webhookSource->webhook_endpoint) {
 
             $notifyBy[] = MicrosoftTeamsChannel::class;
         }
 
-        if (Setting::getSettings()->webhook_selected === 'slack' || Setting::getSettings()->webhook_selected === 'general') {
+        if ($this->webhookSource->webhook_selected === 'slack' || $this->webhookSource->webhook_selected === 'general') {
 
             Log::debug('use webhook');
             $notifyBy[] = SlackWebhookChannel::class;
@@ -86,13 +88,17 @@ class CheckoutAssetNotification extends Notification implements ShouldQueue
         $admin = $this->admin;
         $item = $this->item;
         $note = $this->note;
-        $botname = ($this->settings->webhook_botname) ?: 'Snipe-Bot';
-        $channel = ($this->settings->webhook_channel) ? $this->settings->webhook_channel : '';
+        $botname = ($this->webhookSource->webhook_botname) ?: 'Snipe-Bot';
+        $channel = ($this->webhookSource->webhook_channel) ? $this->webhookSource->webhook_channel : '';
 
         $fields = [
             trans('general.to_user') => '<'.$target->present()->viewUrl().'|'.$target->display_name.'>',
-            trans('general.by_user') => '<'.$admin->present()->viewUrl().'|'.$admin->display_name.'>',
         ];
+
+        // Sync-driven checkouts from scheduled runs have no admin.
+        if ($admin) {
+            $fields[trans('general.by_user')] = '<'.$admin->present()->viewUrl().'|'.$admin->display_name.'>';
+        }
 
         if ($item->location) {
             $fields[trans('general.location')] = $item->location->name;
@@ -123,16 +129,18 @@ class CheckoutAssetNotification extends Notification implements ShouldQueue
         $admin = $this->admin;
         $item = $this->item;
         $note = $this->note;
+        $targetName = $target ? (string) $target->display_name : '';
+        $adminName = $admin ? (string) $admin->display_name : '';
 
-        if (! Str::contains(Setting::getSettings()->webhook_endpoint, 'workflows')) {
+        if (! Str::contains($this->webhookSource->webhook_endpoint, 'workflows')) {
             return MicrosoftTeamsMessage::create()
-                ->to($this->settings->webhook_endpoint)
+                ->to($this->webhookSource->webhook_endpoint)
                 ->type('success')
                 ->title(trans('mail.Asset_Checkout_Notification', ['tag' => '']))
                 ->addStartGroupToSection('activityText')
-                ->fact(trans('mail.assigned_to'), (string) ($target?->display_name ?? ''))
+                ->fact(trans('mail.assigned_to'), $targetName)
                 ->fact(htmlspecialchars_decode($item->display_name), '', 'activityText')
-                ->fact(trans('general.administrator'), (string) ($admin?->display_name ?? ''))
+                ->fact(trans('general.administrator'), $adminName)
                 ->fact(trans('mail.notes'), $note ?: '');
         }
 
@@ -140,7 +148,7 @@ class CheckoutAssetNotification extends Notification implements ShouldQueue
         $details = [
             trans('mail.assigned_to') => $target->present()->name,
             trans('mail.asset') => htmlspecialchars_decode($item->display_name),
-            trans('general.administrator') => $admin->display_name,
+            trans('general.administrator') => $adminName,
             trans('mail.notes') => $note ?: '',
         ];
 
@@ -154,7 +162,7 @@ class CheckoutAssetNotification extends Notification implements ShouldQueue
         $note = $this->note;
 
         return GoogleChatMessage::create()
-            ->to($this->settings->webhook_endpoint)
+            ->to($this->webhookSource->webhook_endpoint)
             ->card(
                 Card::create()
                     ->header(

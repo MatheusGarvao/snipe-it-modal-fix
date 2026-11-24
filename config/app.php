@@ -6,7 +6,6 @@ use App\Helpers\StorageHelper;
 use App\Providers\AppServiceProvider;
 use App\Providers\BladeServiceProvider;
 use App\Providers\BreadcrumbsServiceProvider;
-use App\Providers\EventServiceProvider;
 use App\Providers\LivewireServiceProvider;
 use App\Providers\RouteServiceProvider;
 use App\Providers\SamlServiceProvider;
@@ -255,6 +254,23 @@ return [
 
     /*
    |--------------------------------------------------------------------------
+   | ALLOW INTERNAL SYNC ADAPTER TARGETS
+   |--------------------------------------------------------------------------
+   |
+   | Same guard as WEBHOOK_ALLOW_INTERNAL_TARGETS above, but scoped to the
+   | base URL of an HTTP sync adapter (NetBox, Zabbix, in-house MDMs, etc).
+   | Many admins legitimately point sync adapters at on-prem infrastructure
+   | sitting on the same private network as Snipe-IT, which the default
+   | ExternalUrl validator would otherwise reject.
+   |
+   | Scheme restrictions (http/https only) still apply. Leave this off
+   | unless you know you need it.
+   |
+   */
+    'sync_adapter_allow_internal_targets' => env('SYNC_ADAPTER_ALLOW_INTERNAL_TARGETS', false),
+
+    /*
+   |--------------------------------------------------------------------------
    | LOG AUTHED USER HEADER
    |--------------------------------------------------------------------------
    |
@@ -486,7 +502,6 @@ return [
         */
         AppServiceProvider::class,
         App\Providers\AuthServiceProvider::class,
-        EventServiceProvider::class,
         RouteServiceProvider::class,
         SettingsServiceProvider::class,
         App\Providers\ValidationServiceProvider::class,
@@ -613,7 +628,22 @@ return [
   | viewed without pagination. This is to prevent server timeouts.
   */
 
-    'max_unpaginated_records' => env('MAX_UNPAGINATED', '5000'),
+    'max_unpaginated_records' => env('MAX_UNPAGINATED', '10000'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Acceptance Signature Max Dimension
+    |--------------------------------------------------------------------------
+    | Upper bound (in pixels) on the width AND height of a signature PNG
+    | uploaded on asset acceptance. The 6000 default covers typical retina
+    | and 5K displays with headroom. Operators whose users produce
+    | signatures above this ceiling (8K / scaled high-DPI panels) can
+    | raise it via ACCEPTANCE_SIGNATURE_MAX_DIMENSION in .env. Each pixel
+    | adds proportional memory per acceptance because the flatten path
+    | allocates one same-size buffer during server-side re-encoding.
+    */
+
+    'acceptance_signature_max_dimension' => (int) env('ACCEPTANCE_SIGNATURE_MAX_DIMENSION', 6000),
 
     /*
     |--------------------------------------------------------------------------

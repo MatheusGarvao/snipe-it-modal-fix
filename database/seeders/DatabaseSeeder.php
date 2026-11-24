@@ -7,6 +7,7 @@ use Database\Seeders\Concerns\ReportsMemory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class DatabaseSeeder extends Seeder
 {
@@ -23,6 +24,27 @@ class DatabaseSeeder extends Seeder
         DB::statement('SET FOREIGN_KEY_CHECKS=0');
 
         $this->reportMemory('DatabaseSeeder start');
+
+        // Wipe every item file in the public uploads dir.
+        // The entity seeders (Asset, User, Location, etc.) already clear
+        // their own image dirs, but these four are one-per-event dirs
+        // that grow indefinitely.
+        foreach ([
+            'private_uploads/eula-pdfs',
+            'private_uploads/audits',
+            'private_uploads/signatures',
+            'private_uploads/imports',
+        ] as $accumulatorDir) {
+            if (Storage::exists($accumulatorDir)) {
+                Storage::deleteDirectory($accumulatorDir);
+            }
+        }
+
+        // Not clearing backups here on purpose. spatie/laravel-backup
+        // ships its own age + size cleanup strategy that the scheduler
+        // fires on its own cadence (see config/backup.php cleanup
+        // section), so wiping them on re-seed would fight with the
+        // production garbage-collection path.
 
         // Only create default settings if they do not exist in the db.
         if (! Setting::first()) {
@@ -70,6 +92,15 @@ class DatabaseSeeder extends Seeder
         DB::table('order_items')->truncate();
         DB::table('orders')->truncate();
 
+        // Truncate skips the Eloquent deleted observer that the
+        // HasCalendarEvents trait uses to sweep calendar_events when a
+        // source is removed, so a reseed of assets / users / maintenances
+        // / etc. would leave the previous run's calendar rows pointing
+        // at ids that now belong to brand-new source rows (or no row at
+        // all). Clear the index table here so the inventory seeders
+        // below rebuild it from scratch via their own save() paths.
+        DB::table('calendar_events')->truncate();
+
         $this->call(AccessorySeeder::class);
         $this->reportMemory('after AccessorySeeder');
         $this->call(AssetSeeder::class);
@@ -97,6 +128,9 @@ class DatabaseSeeder extends Seeder
         $this->call(ImportSeeder::class);
         $this->reportMemory('after ImportSeeder');
         DB::table('requested_assets')->truncate();
+
+        // advanced-search saved presets
+        DB::table('saved_searches')->truncate();
 
         $this->reportMemory('DatabaseSeeder end');
     }

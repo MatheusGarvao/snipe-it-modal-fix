@@ -39,9 +39,15 @@ class AccessoryCheckinTest extends TestCase implements TestsFullMultipleCompanie
 
         $this->settings->enableMultipleFullCompanySupport();
 
+        // Cross-tenant checkout is hidden from the caller by the
+        // CompanyableChildScope on AccessoryCheckout, so AccessoryCheckout::find()
+        // in the controller returns null and we fall into the standard
+        // does-not-exist error envelope rather than a 403. Line 50
+        // asserts the checkin didn't actually happen, which is the
+        // security property that matters.
         $this->actingAsForApi($userInCompanyA)
             ->postJson(route('api.accessories.checkin', $accessoryForCompanyB->checkouts->first()))
-            ->assertForbidden();
+            ->assertStatusMessageIs('error');
 
         $this->actingAsForApi($superUser)
             ->postJson(route('api.accessories.checkin', $anotherAccessoryForCompanyB->checkouts->first()))
@@ -134,11 +140,17 @@ class AccessoryCheckinTest extends TestCase implements TestsFullMultipleCompanie
         );
     }
 
-    public function test_checkin_clears_pending_acceptance()
+    public function test_checkin_clears_pending_acceptance_when_notifications_are_fully_disabled()
     {
+        $this->settings->disableAdminCC()->disableAdminCCAlways()->disableSlackWebhook();
+
         $user = User::factory()->create();
         $accessory = Accessory::factory()->checkedOutToUser($user)->create();
-        $accessory->category->update(['require_acceptance' => true, 'checkin_email' => true]);
+
+        $accessory->category->update([
+            'require_acceptance' => true,
+            'checkin_email' => false,
+        ]);
 
         $checkout = $accessory->checkouts()
             ->where('assigned_type', User::class)

@@ -235,6 +235,21 @@ class UserFactory extends Factory
         return $this->appendPermission(['locations.view' => '1']);
     }
 
+    public function viewLocations()
+    {
+        return $this->appendPermission(['locations.view' => '1']);
+    }
+
+    public function createLocations()
+    {
+        return $this->appendPermission(['locations.create' => '1']);
+    }
+
+    public function cloneLocations()
+    {
+        return $this->viewLocations()->createLocations();
+    }
+
     public function viewAccessoryHistory()
     {
         return $this->appendPermission(['accessories.view' => '1']);
@@ -258,6 +273,19 @@ class UserFactory extends Factory
     public function createAssets()
     {
         return $this->appendPermission(['assets.create' => '1']);
+    }
+
+    /**
+     * Grants the permission set the `clone` policy composes for assets
+     * (view + create). Tests exercising the clone happy-path go through
+     * here so any future change to what `AssetPolicy::clone` requires
+     * gets picked up in one place rather than every test file. Negative
+     * tests still call `createAssets()` / `viewAssets()` directly to
+     * exercise a specific subset.
+     */
+    public function cloneAssets()
+    {
+        return $this->viewAssets()->createAssets();
     }
 
     public function editAssets()
@@ -295,6 +323,11 @@ class UserFactory extends Factory
         return $this->appendPermission(['models.create' => '1']);
     }
 
+    public function cloneAssetModels()
+    {
+        return $this->viewAssetModels()->createAssetModels();
+    }
+
     public function deleteAssetModels()
     {
         return $this->appendPermission(['models.delete' => '1']);
@@ -318,6 +351,11 @@ class UserFactory extends Factory
     public function createAccessories()
     {
         return $this->appendPermission(['accessories.create' => '1']);
+    }
+
+    public function cloneAccessories()
+    {
+        return $this->viewAccessories()->createAccessories();
     }
 
     public function editAccessories()
@@ -350,6 +388,11 @@ class UserFactory extends Factory
         return $this->appendPermission(['consumables.create' => '1']);
     }
 
+    public function cloneConsumables()
+    {
+        return $this->viewConsumables()->createConsumables();
+    }
+
     public function editConsumables()
     {
         return $this->appendPermission(['consumables.edit' => '1']);
@@ -370,6 +413,16 @@ class UserFactory extends Factory
         return $this->appendPermission(['consumables.checkout' => '1']);
     }
 
+    public function createDepartments()
+    {
+        return $this->appendPermission(['departments.create' => '1']);
+    }
+
+    public function editDepartments()
+    {
+        return $this->appendPermission(['departments.edit' => '1']);
+    }
+
     public function deleteDepartments()
     {
         return $this->appendPermission(['departments.delete' => '1']);
@@ -388,6 +441,11 @@ class UserFactory extends Factory
     public function createLicenses()
     {
         return $this->appendPermission(['licenses.create' => '1']);
+    }
+
+    public function cloneLicenses()
+    {
+        return $this->viewLicenses()->createLicenses();
     }
 
     public function editLicenses()
@@ -423,6 +481,11 @@ class UserFactory extends Factory
     public function createComponents()
     {
         return $this->appendPermission(['components.create' => '1']);
+    }
+
+    public function cloneComponents()
+    {
+        return $this->viewComponents()->createComponents();
     }
 
     public function editComponents()
@@ -473,6 +536,11 @@ class UserFactory extends Factory
     public function createUsers()
     {
         return $this->appendPermission(['users.create' => '1']);
+    }
+
+    public function cloneUsers()
+    {
+        return $this->viewUsers()->createUsers();
     }
 
     public function editUsers()
@@ -530,6 +598,11 @@ class UserFactory extends Factory
         return $this->appendPermission(['customfields.view' => '1']);
     }
 
+    public function editCustomFields()
+    {
+        return $this->appendPermission(['customfields.edit' => '1']);
+    }
+
     public function deleteCustomFields()
     {
         return $this->appendPermission(['customfields.delete' => '1']);
@@ -568,6 +641,16 @@ class UserFactory extends Factory
     public function deleteStatusLabels()
     {
         return $this->appendPermission(['statuslabels.delete' => '1']);
+    }
+
+    public function createStatusLabels()
+    {
+        return $this->appendPermission(['statuslabels.create' => '1']);
+    }
+
+    public function editStatusLabels()
+    {
+        return $this->appendPermission(['statuslabels.edit' => '1']);
     }
 
     public function deleteSuppliers()
@@ -748,5 +831,70 @@ class UserFactory extends Factory
     public function deleted(): self
     {
         return $this->state(['deleted_at' => $this->faker->dateTime()]);
+    }
+
+    public function viewCategories()
+    {
+        return $this->appendPermission(['categories.view' => '1']);
+    }
+
+    public function createCategories()
+    {
+        return $this->appendPermission(['categories.create' => '1']);
+    }
+
+    public function editCategories()
+    {
+        return $this->appendPermission(['categories.edit' => '1']);
+    }
+
+    public function viewDepreciations()
+    {
+        return $this->appendPermission(['depreciations.view' => '1']);
+    }
+
+    public function createDepreciations()
+    {
+        return $this->appendPermission(['depreciations.create' => '1']);
+    }
+
+    public function editDepreciations()
+    {
+        return $this->appendPermission(['depreciations.edit' => '1']);
+    }
+
+    public function viewManufacturers()
+    {
+        return $this->appendPermission(['manufacturers.view' => '1']);
+    }
+
+    public function createManufacturers()
+    {
+        return $this->appendPermission(['manufacturers.create' => '1']);
+    }
+
+    public function editManufacturers()
+    {
+        return $this->appendPermission(['manufacturers.edit' => '1']);
+    }
+
+    public function viewStatusLabels()
+    {
+        return $this->appendPermission(['statuslabels.view' => '1']);
+    }
+
+    public function viewSuppliers()
+    {
+        return $this->appendPermission(['suppliers.view' => '1']);
+    }
+
+    public function createSuppliers()
+    {
+        return $this->appendPermission(['suppliers.create' => '1']);
+    }
+
+    public function editSuppliers()
+    {
+        return $this->appendPermission(['suppliers.edit' => '1']);
     }
 }

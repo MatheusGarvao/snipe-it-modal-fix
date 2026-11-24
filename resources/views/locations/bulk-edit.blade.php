@@ -70,9 +70,17 @@
                     <x-form.row
                         :label="trans('admin/locations/table.currency')"
                         name="currency"
-                        :maxlength="3"
-                        input_div_class="col-md-2"
-                    />
+                        input_div_class="col-md-3"
+                        help_class="col-md-7 col-md-offset-3"
+                        :help_text="trans('general.currency_manually_entered_help')"
+                    >
+                        <x-slot:input>
+                            <x-input.currency-select
+                                name="currency"
+                                :selected="old('currency')"
+                            />
+                        </x-slot:input>
+                    </x-form.row>
                     <x-form.checkbox-row
                         name="null_currency"
                         :label="trans_choice('general.set_to_null', count($locations), ['selection_count' => count($locations)])"
@@ -140,9 +148,7 @@
                 <ul class="list-unstyled" style="max-height: 70vh; overflow-y: auto; margin-bottom: 0;">
                     @foreach ($locations as $location)
                         <li style="padding: 4px 0; border-bottom: 1px solid #f0f0f0;">
-                            @if ($location->tag_color)
-                                <x-icon type="square" class="fa-fw" style="color: {{ $location->tag_color }};"/>
-                            @endif
+                            <x-tag-color :color="$location->tag_color" />
                             {{ $location->name }}
                         </li>
                     @endforeach

@@ -7,6 +7,7 @@
       $requestOrderNumber = request()->input('order_number');
       $requestCompanyId = request()->input('company_id');
       $requestStatusTypeId = request()->input('status_id');
+      $requestPastEol = request()->boolean('past_eol');
   @endphp
 
   @if (is_scalar($requestCompanyId) && ($company instanceof \App\Models\Company))
@@ -56,11 +57,13 @@
     <x-container>
         <x-box name="assets" sr_only_title>
             <x-table.assets
+                name="assets"
                 :route="route('api.assets.index', array(
                     'status_type' => is_scalar($requestStatusType) ? $requestStatusType : null,
                     'order_number' => is_scalar($requestOrderNumber) ? strval($requestOrderNumber) : null,
                     'company_id' => is_scalar($requestCompanyId) ? $requestCompanyId : null,
                     'status_id' => is_scalar($requestStatusTypeId) ? $requestStatusTypeId : null,
+                    'past_eol' => $requestPastEol ? 1 : null,
                 ))"
                 :status_type="is_scalar($requestStatusType) ? $requestStatusType : null"
             />
@@ -72,4 +75,8 @@
 @section('moar_scripts')
 @include('partials.bootstrap-table')
 
+<x-table.advanced-search
+    tableId="assetsListingTable"
+    :model="\App\Models\Asset::class"
+/>
 @stop

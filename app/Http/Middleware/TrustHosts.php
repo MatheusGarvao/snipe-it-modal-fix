@@ -2,19 +2,22 @@
 
 namespace App\Http\Middleware;
 
-use Illuminate\Http\Middleware\TrustHosts as Middleware;
+use Illuminate\Http\Middleware\TrustHosts as BaseTrustHosts;
+use Illuminate\Http\Request;
 
-class TrustHosts extends Middleware
+/**
+ * Skip Host-header validation for /health so Kubernetes, Docker,
+ * and load-balancer probes that connect by pod IP or loopback don't
+ * get HTTP 400.
+ */
+class TrustHosts extends BaseTrustHosts
 {
-    /**
-     * Get the host patterns that should be trusted.
-     *
-     * @return array
-     */
-    public function hosts()
+    public function handle(Request $request, $next)
     {
-        return [
-            $this->allSubdomainsOfApplicationUrl(),
-        ];
+        if ($request->is('health')) {
+            return $next($request);
+        }
+
+        return parent::handle($request, $next);
     }
 }

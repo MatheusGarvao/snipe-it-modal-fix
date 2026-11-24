@@ -8,6 +8,10 @@
      values derived from the name prop, so a manager picker with
      name="manager_id" gets id="manager_id_select" and
      wrapperId="manager_id" automatically.  --}}
+{{-- Auto-hides the "New" button when rendered inside an AJAX modal.
+     See x-input.company-select for the pattern. --}}
+@aware(['submitToSelect2' => false])
+
 @props([
     'label',
     'name',
@@ -24,6 +28,7 @@
 @php
     $wrapperId = $wrapperId ?? $name;
     $id = $id ?? ($name.'_select');
+    $hideNewButton = $hideNewButton || $submitToSelect2;
 @endphp
 
 <div
@@ -62,13 +67,7 @@
     @unless ($hideNewButton)
         <div class="col-md-1 col-sm-1 text-left">
             @can('create', User::class)
-                <a
-                    href="{{ route('modal.show', 'user') }}"
-                    data-toggle="modal"
-                    data-target="#createModal"
-                    data-select="{{ $id }}"
-                    class="btn btn-sm btn-theme"
-                >{{ trans('button.new') }}</a>
+                <x-button.modal-add type="user" :target="$id"/>
             @endcan
         </div>
     @endunless

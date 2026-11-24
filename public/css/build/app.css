@@ -383,6 +383,46 @@ img.navbar-brand-img,
 .left-navblock {
   max-width: 500px;
 }
+.label-type-selector .label-type-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 140px;
+  margin-bottom: 10px;
+  background-color: var(--box-bg);
+  color: var(--color-fg);
+  border: 2px solid var(--input-border-color);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease-in-out;
+}
+.label-type-selector .label-type-card input {
+  display: none;
+}
+.label-type-selector .label-type-card i {
+  font-size: 42px;
+  margin-bottom: 12px;
+  color: var(--color-fg);
+}
+.label-type-selector .label-type-card span {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-fg);
+}
+.label-type-selector .label-type-card:hover {
+  border-color: var(--main-theme-color);
+}
+.label-type-selector .label-type-card.active {
+  background-color: var(--main-theme-color);
+  border-color: var(--main-theme-color);
+  color: var(--nav-primary-text-color);
+}
+.label-type-selector .label-type-card.active i,
+.label-type-selector .label-type-card.active span {
+  color: var(--nav-primary-text-color);
+}
 .main-header .logo {
   background-color: inherit;
 }
@@ -463,7 +503,7 @@ a.accordion-header {
   font-size: 13px;
 }
 .main-header {
-  max-height: 150px;
+  max-height: none;
 }
 .navbar-nav > .user-menu > .dropdown-menu {
   width: inherit;
@@ -749,9 +789,6 @@ body {
   font-size: 14px;
   white-space: normal;
 }
-.modal-warning .modal-help {
-  color: #fff8af;
-}
 .bootstrap-table .fixed-table-container .fixed-table-body .fixed-table-loading {
   z-index: 0 !important;
 }
@@ -788,25 +825,12 @@ body {
   }
   body {
     margin: 0 auto;
-    line-height: 1em;
-    word-spacing: 1px;
-    letter-spacing: 0.2px;
-    font: 15px "Times New Roman", Times, serif;
     width: 100%;
     float: none;
   }
   /* avoid page-breaks inside a listingContainer*/
   .listingContainer {
     page-break-inside: avoid;
-  }
-  h1 {
-    font: 28px "Times New Roman", Times, serif;
-  }
-  h2 {
-    font: 24px "Times New Roman", Times, serif;
-  }
-  h3 {
-    font: 20px "Times New Roman", Times, serif;
   }
   /* Improve colour contrast of links */
   a:link,
@@ -819,9 +843,6 @@ body {
     background: transparent;
     color: #333;
     text-decoration: none;
-  }
-  a[href]:after {
-    content: "" !important;
   }
   a[href^="http://"] {
     color: #000;
@@ -1082,15 +1103,23 @@ h4 {
 thead th.css-accessory > .th-inner,
 thead th.css-accessory-alt > .th-inner,
 thead th.css-barcode > .th-inner,
+thead th.css-bell-concierge > .th-inner,
+thead th.css-clipboard-check > .th-inner,
 thead th.css-component > .th-inner,
 thead th.css-consumable > .th-inner,
 thead th.css-envelope > .th-inner,
+thead th.css-eye > .th-inner,
+thead th.css-field-encrypted > .th-inner,
+thead th.css-fingerprint > .th-inner,
 thead th.css-house-flag > .th-inner,
 thead th.css-house-laptop > .th-inner,
 thead th.css-house-user > .th-inner,
 thead th.css-license > .th-inner,
+thead th.css-list > .th-inner,
 thead th.css-location > .th-inner,
 thead th.css-maintenances > .th-inner,
+thead th.css-rotate-left > .th-inner,
+thead th.css-rotate-right > .th-inner,
 thead th.css-users > .th-inner,
 thead th.css-currency > .th-inner,
 thead th.css-child-locations > .th-inner,
@@ -1106,15 +1135,23 @@ thead th.css-location > .th-inner::before,
 thead th.css-accessory > .th-inner::before,
 thead th.css-accessory-alt > .th-inner::before,
 thead th.css-barcode > .th-inner::before,
+thead th.css-bell-concierge > .th-inner::before,
+thead th.css-clipboard-check > .th-inner::before,
 thead th.css-component > .th-inner::before,
 thead th.css-consumable > .th-inner::before,
 thead th.css-envelope > .th-inner::before,
+thead th.css-eye > .th-inner::before,
+thead th.css-field-encrypted > .th-inner::before,
+thead th.css-fingerprint > .th-inner::before,
 thead th.css-house-flag > .th-inner::before,
 thead th.css-house-laptop > .th-inner::before,
 thead th.css-house-user > .th-inner::before,
 thead th.css-license > .th-inner::before,
+thead th.css-list > .th-inner::before,
 thead th.css-location > .th-inner::before,
 thead th.css-maintenances > .th-inner::before,
+thead th.css-rotate-left > .th-inner::before,
+thead th.css-rotate-right > .th-inner::before,
 thead th.css-users > .th-inner::before,
 thead th.css-currency > .th-inner::before,
 thead th.css-child-locations > .th-inner::before,
@@ -1223,6 +1260,54 @@ thead th.css-history > .th-inner::before {
   font-size: 19px;
   margin-bottom: 0px;
 }
+thead th.css-list > .th-inner::before {
+  content: "\f03a";
+  font-family: "Font Awesome 5 Free";
+  font-size: 15px;
+  margin-bottom: 0px;
+}
+thead th.css-eye > .th-inner::before {
+  content: "\f06e";
+  font-family: "Font Awesome 5 Free";
+  font-size: 15px;
+  margin-bottom: 0px;
+}
+thead th.css-bell-concierge > .th-inner::before {
+  content: "\f562";
+  font-family: "Font Awesome 5 Free";
+  font-size: 15px;
+  margin-bottom: 0px;
+}
+thead th.css-fingerprint > .th-inner::before {
+  content: "\f577";
+  font-family: "Font Awesome 5 Free";
+  font-size: 15px;
+  margin-bottom: 0px;
+}
+thead th.css-clipboard-check > .th-inner::before {
+  content: "\f46c";
+  font-family: "Font Awesome 5 Free";
+  font-size: 15px;
+  margin-bottom: 0px;
+}
+thead th.css-rotate-right > .th-inner::before {
+  content: "\f2f9";
+  font-family: "Font Awesome 5 Free";
+  font-size: 15px;
+  margin-bottom: 0px;
+}
+thead th.css-rotate-left > .th-inner::before {
+  content: "\f2ea";
+  font-family: "Font Awesome 5 Free";
+  font-size: 15px;
+  margin-bottom: 0px;
+}
+thead th.css-field-encrypted > .th-inner::before {
+  content: "\f023";
+  font-family: "Font Awesome 5 Free";
+  font-size: 15px;
+  margin-bottom: 0px;
+}
 .small-box .inner {
   padding-left: 15px;
   padding-right: 15px;
@@ -1243,7 +1328,7 @@ thead th.css-history > .th-inner::before {
 }
 .form-group.has-error label,
 .form-group.has-error .help-block {
-  color: #a94442;
+  color: var(--text-danger);
 }
 .select2-container--default .select2-selection--multiple {
   border-radius: 0px;
@@ -1259,6 +1344,11 @@ thead th.css-history > .th-inner::before {
   }
   .navbar-custom-menu > .navbar-nav > li > .dropdown-menu {
     margin-right: -39px;
+  }
+}
+@media (max-width: 767px) {
+  .main-sidebar {
+    padding-top: var(--main-header-height, 100px);
   }
 }
 @media screen and (max-width: 992px) {
@@ -1803,6 +1893,15 @@ Radio toggle styles for permission settings and check/uncheck all
     max-width: 1400px;
   }
 }
+.modal-body {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.list-group-item,
+dd {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
 .modal-xl .modal-body {
   max-height: calc(100vh - 200px);
   overflow-y: auto;
@@ -1973,6 +2072,7 @@ h2 small {
 input[type="date"],
 input[type="number"],
 input[type="text"],
+input[type="search"],
 input[type="url"],
 input[type="email"],
 input[type="password"],
@@ -2001,6 +2101,33 @@ whole select in dark mode so pre-selected items stay readable.
 [data-theme="dark"] select[multiple] option {
   background-color: #d2d6de !important;
   color: #373636 !important;
+}
+/*
+Bootstrap's `.img-thumbnail` hard-codes `background-color: #fff`,
+which gives transparent PNG uploads (asset / model / company logos)
+a white backing in dark mode. Theme the colors through the panel
+custom properties so the thumbnail matches the surface it sits in.
+Not gated by `[data-theme="dark"]` because Bootstrap's
+`transition: all 0.2s ease-in-out` on this class interacts badly
+with selector-change-plus-var() on theme toggle, and leaves the
+previous computed color stuck until the next page load. The vars
+already carry the per-theme value so this one rule works in both.
+See #19837.
+ */
+.img-thumbnail {
+  background-color: var(--box-bg);
+  border-color: var(--box-header-top-border-color);
+  transition-property: padding, border-radius, border-width;
+}
+/*
+QR codes need a white backing in both themes so phone scanners pick
+up the high-contrast pattern. Both QR img sites sit inside a wrapping
+div with class `asset-qr-img`, so restore the Bootstrap defaults for
+.img-thumbnail inside that context only.
+ */
+.asset-qr-img .img-thumbnail {
+  background-color: #fff;
+  border-color: #ddd;
 }
 /**
 Site-logo preview swatch on Settings > Branding. Uses the tenant header
@@ -2252,10 +2379,13 @@ p,
 .btn-primary:hover,
 .btn-primary:focus,
 .modal-danger,
+.modal-warning,
 .modal-danger h2,
 .modal-warning h2,
 .modal-danger h4,
 .modal-warning h4,
+.modal-warning .help-block,
+.modal-warning .modal-help,
 .box-solid.box-danger > .box-header,
 .box-solid.box-danger > .box-header .box-title,
 .bg-maroon,
@@ -2416,6 +2546,36 @@ its trigger in both modes.
 .panel-footer {
   background-color: var(--box-bg) !important;
   border-color: var(--box-header-top-border-color);
+}
+.table-hover > tbody > tr:hover > td,
+.table-hover > tbody > tr:hover > th {
+  background-color: var(--table-stripe-bg-alt) !important;
+}
+.adapter-catalog {
+  margin: 0;
+}
+.adapter-catalog .adapter-catalog-item {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--table-border-row-color);
+}
+.adapter-catalog .adapter-catalog-item:last-child {
+  border-bottom: 0;
+}
+.adapter-catalog .adapter-catalog-item:hover {
+  background-color: var(--table-stripe-bg-alt);
+}
+.adapter-catalog .adapter-catalog-docs {
+  width: 28px;
+  text-align: center;
+  margin-right: 8px;
+}
+.adapter-catalog .adapter-catalog-name {
+  flex: 1;
+}
+.adapter-catalog .adapter-catalog-add {
+  margin-left: 8px;
 }
 .nav-tabs-custom > .nav-tabs > li.active {
   border-top-color: var(--main-theme-color) !important;
@@ -3275,6 +3435,10 @@ th,
   /*color: var(--color-fg) !important;*/
   color: var(--color-fg) !important;
 }
+.modal-header,
+.modal-footer {
+  border-color: var(--table-border-row-color);
+}
 .treeview-menu > li {
   background-color: #2c3b41;
   color: var(--sidenav-text-nohover-color) !important;
@@ -3370,10 +3534,45 @@ tr.danger > td {
   h4 {
     color: black !important;
   }
-  .col-sm-9,
+  .col-md-9,
+  .col-md-3,
   .main-panel {
-    float: left;
+    float: none !important;
     width: 100% !important;
+  }
+  .nav-tabs {
+    display: none !important;
+  }
+  .list-group-item,
+  .box,
+  tr {
+    page-break-inside: avoid;
+  }
+  a[href]:after {
+    content: " (" attr(href) ")";
+    font-size: 85%;
+    color: #666;
+  }
+  a[href^="#"]:after,
+  a[href^="javascript:"]:after {
+    content: "";
+  }
+  .tab-pane:has(.no-records-found) {
+    display: none !important;
+  }
+  .table,
+  .table > thead > tr > th,
+  .table > tbody > tr > td,
+  .table > tbody > tr > th,
+  .table > tfoot > tr > td,
+  .table > tfoot > tr > th {
+    border: 1px solid #999 !important;
+  }
+  .table {
+    border-collapse: collapse !important;
+  }
+  .hidden-print-empty-row {
+    display: none !important;
   }
 }
 .list-group-item.subitem {
@@ -3595,11 +3794,21 @@ dl.table-display {
     display: flex;
     flex-wrap: wrap;
     align-items: stretch;
+    row-gap: 20px;
   }
   .dashboard-row-eq > [class*="col-"] {
     display: flex;
     flex-direction: column;
     float: none;
+  }
+  .dashboard-row-eq > .col-md-4 {
+    flex-grow: 4;
+  }
+  .dashboard-row-eq > .col-md-6 {
+    flex-grow: 6;
+  }
+  .dashboard-row-eq > .col-md-8 {
+    flex-grow: 8;
   }
   .dashboard-row-eq > [class*="col-"] > .box {
     display: flex;
@@ -3645,10 +3854,15 @@ dl.table-display {
   .dashboard-row-compact > [class*="col-"] > .box > .box-body {
     max-height: 400px;
     overflow-y: auto;
+    overflow-x: hidden;
   }
   .dashboard-row-compact > [class*="col-"] > .box > .box-body.dashboard-chart-body {
     max-height: none;
     overflow: visible;
+  }
+  .dashboard-row-compact .fixed-table-container,
+  .dashboard-row-compact .fixed-table-body {
+    overflow-x: hidden;
   }
 }
 .dashboard-attention-list > .list-group-item > a {
@@ -3728,6 +3942,309 @@ dl.table-display {
   background-color: var(--main-theme-hover) !important;
   color: var(--nav-primary-text-color) !important;
   border-color: var(--main-theme-hover) !important;
+}
+/*
+ * Vertical side-tabs inside a box. First used on the Settings -> Sync
+ * Adapters page but kept generic so other admin screens that need a
+ * tall list of tabs can reuse the markup + styles. Negative margin
+ * cancels .box-body's 10px padding on the sides we want flush against
+ * the box edges. Active-tab left border uses the same accent color
+ * and font-weight bump that .nav-tabs-custom uses for horizontal
+ * tabs, so the two visually match.
+ */
+.side-tabs {
+  margin: -10px 0 -10px -10px;
+  display: flex;
+}
+.side-tabs .side-tabs-list {
+  flex: 0 0 300px;
+  padding: 0;
+  border-right: var(--table-border-row);
+}
+/* AdminLTE ships a hardcoded #f4f4f4 border-bottom between vertical
+   nav-stacked items via `.box .nav-stacked > li`, which reads as white
+   against the dark box background. Override with the theme-aware
+   variable to match the box's internal borders in both modes. */
+.side-tabs .side-tabs-list .nav-stacked > li {
+  border-bottom-color: var(--table-border-row-color);
+}
+.side-tabs .side-tabs-list .nav-pills > li > a {
+  color: var(--color-fg);
+  padding: 10px 16px;
+  padding-left: 10px;
+  border-left: 3px solid transparent;
+  border-radius: 0;
+  background-color: transparent;
+}
+.side-tabs .side-tabs-list .nav-pills > li.active > a,
+.side-tabs .side-tabs-list .nav-pills > li.active > a:hover,
+.side-tabs .side-tabs-list .nav-pills > li.active > a:focus {
+  color: var(--color-fg);
+  background-color: transparent;
+  border-left-color: var(--main-theme-color);
+  font-weight: bold;
+}
+.side-tabs .side-tabs-content {
+  flex: 1;
+  padding: 15px 20px;
+  min-width: 0;
+}
+/* Collapse the side-tabs to a stacked column on narrow viewports so
+   the tab list sits above the content pane instead of squeezing it. */
+@media (max-width: 991px) {
+  .side-tabs {
+    flex-direction: column;
+  }
+  .side-tabs .side-tabs-list {
+    flex: 0 0 auto;
+    border-right: 0;
+    border-bottom: var(--table-border-row);
+  }
+  .side-tabs .side-tabs-content {
+    padding: 15px 10px;
+  }
+}
+.label-normal {
+  font-weight: normal;
+  font-size: 11px !important;
+  line-height: 21px !important;
+  padding-left: 3px;
+}
+.label-normal-bold {
+  font-weight: bold !important;
+  font-size: 11px !important;
+  line-height: 20px !important;
+  padding-left: 3px;
+  border: 1px solid var(--main-footer-top-border-color);
+}
+/* Checkbox-multiselect skin for select2. See the
+   .js-select2-checkboxes init in snipeit.js. The dropdown rows get
+   a leading checkbox so the UX reads as "check what you want" rather
+   than select2's tag-pill multi-select, and the input area shows a
+   plain "N selected" count instead of pills. */
+.js-select2-checkboxes-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.js-select2-checkboxes-row > .clearfix {
+  flex: 1;
+}
+.js-select2-checkboxes-row .js-select2-checkboxes-tick {
+  margin: 0;
+  pointer-events: none;
+}
+.js-select2-checkboxes-row.js-select2-checkboxes-row-disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.js-select2-checkboxes-selection .select2-selection__rendered {
+  color: var(--color-fg);
+  padding-left: 8px;
+}
+.js-select2-checkboxes-selection .select2-selection__choice {
+  display: none;
+}
+.js-select2-checkboxes-actions {
+  display: flex;
+  gap: 6px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--box-header-top-border-color, #f4f4f4);
+  background-color: var(--table-stripe-bg, transparent);
+}
+/* Clear × overlay on select2's dropdown search field + placeholder.
+   select2 doesn't ship either. Position relative on the select2-search
+   parent so our absolutely-positioned × sits inside the input visually. */
+.js-select2-checkboxes-search-container {
+  position: relative;
+}
+.js-select2-checkboxes-search-container .select2-search__field {
+  padding-right: 28px;
+}
+/* select2 4.0.x clears .select2-search__field's placeholder attribute
+   every time a selection changes (Search.prototype.update) and then
+   calls resizeSearch, which without a placeholder shrinks the inline
+   search field to (val.length + 1) * 0.75em — about 9px when empty.
+   For our multi-select checkbox pickers that's an invisible stub
+   wedged between the pills, and the operator can't find where to type
+   next. This forced the inline search field onto its own full-width line
+   underneath the chips so it never disappears regardless of what
+   resizeSearch set its width to. */
+.js-select2-checkboxes-search-container .select2-search--inline {
+  display: block;
+  width: 100%;
+}
+.js-select2-checkboxes-search-container .select2-search--inline .select2-search__field {
+  width: 100% !important;
+  min-width: 100px;
+  margin-left: 0;
+}
+.js-select2-checkboxes-search-clear {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: 0;
+  padding: 0 4px;
+  cursor: pointer;
+  color: var(--text-help);
+  line-height: 1;
+  font-size: 1.3em;
+  opacity: 0.6;
+  display: none;
+  z-index: 2;
+}
+.js-select2-checkboxes-search-container.has-content .js-select2-checkboxes-search-clear {
+  display: block;
+}
+.js-select2-checkboxes-search-clear:hover,
+.js-select2-checkboxes-search-clear:focus {
+  opacity: 1;
+  color: #a94442;
+  outline: none;
+}
+/* Strip of selected-item badges rendered below the control. Users can
+   see WHAT is selected without having to open the dropdown, and each
+   badge's x removes that item. */
+.js-select2-checkboxes-badges {
+  margin-top: 6px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.js-select2-checkboxes-badges:empty {
+  display: none;
+}
+/* Chips in the editable company picker + the read-only groups strip.
+   .label-light's global line-height is 25px, which looks tall when
+   chips sit in a form row next to compact inputs. Compact the chip
+   shape (line-height + padding) just inside these scoped containers
+   so other places that use .label-light keep their current sizing. */
+.js-select2-checkboxes-badge,
+.js-user-groups-readonly .label {
+  line-height: 21px !important;
+  padding: 2px 8px !important;
+  margin-right: 2px !important;
+  font-weight: normal;
+  font-size: 12px !important;
+}
+.js-user-groups-readonly {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.js-select2-checkboxes-badge-remove {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin-left: 4px;
+  color: inherit;
+  opacity: 0.6;
+  line-height: 1;
+  cursor: pointer;
+}
+.js-select2-checkboxes-badge-remove:hover,
+.js-select2-checkboxes-badge-remove:focus {
+  opacity: 1;
+  color: #a94442;
+  outline: none;
+}
+.js-select2-checkboxes-more {
+  border: 0;
+  cursor: pointer;
+  padding: 2px 8px;
+}
+/* Scrolling select2-checkboxes-scrollbox variant: an always-open panel with search +
+   select-all + a scrolling body of checkbox rows. See the
+   .js-select2-checkboxes-scrollbox init in snipeit.js for behavior. */
+.js-select2-checkboxes-scrollbox-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 0;
+}
+.js-select2-checkboxes-scrollbox-controls .js-select2-checkboxes-scrollbox-search-wrap {
+  flex: 1;
+  position: relative;
+}
+.js-select2-checkboxes-scrollbox-search-wrap .js-select2-checkboxes-scrollbox-search {
+  padding-right: 28px;
+}
+.js-select2-checkboxes-scrollbox-search-clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: 0;
+  padding: 0 4px;
+  cursor: pointer;
+  color: var(--text-help);
+  line-height: 1;
+  font-size: 1.3em;
+  opacity: 0.6;
+  display: none;
+}
+.js-select2-checkboxes-scrollbox-search-wrap.has-content .js-select2-checkboxes-scrollbox-search-clear {
+  display: block;
+}
+.js-select2-checkboxes-scrollbox-search-clear:hover,
+.js-select2-checkboxes-scrollbox-search-clear:focus {
+  opacity: 1;
+  color: #a94442;
+  outline: none;
+}
+.js-select2-checkboxes-scrollbox-count {
+  margin-left: auto;
+  font-size: 0.9em;
+  color: var(--text-help);
+}
+.js-select2-checkboxes-scrollbox-scroll {
+  border: 1px solid var(--box-header-top-border-color, #d2d6de);
+  border-radius: 3px;
+  overflow-y: auto;
+  background-color: var(--box-bg, #fff);
+}
+.js-select2-checkboxes-scrollbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  margin: 0;
+  cursor: pointer;
+  font-weight: normal;
+  border-bottom: 1px solid var(--table-border-row-color, #f4f4f4);
+}
+.js-select2-checkboxes-scrollbox-row:last-child {
+  border-bottom: 0;
+}
+.js-select2-checkboxes-scrollbox-row:hover {
+  background-color: var(--table-stripe-bg, #f5f5f5);
+}
+.js-select2-checkboxes-scrollbox-row .js-select2-checkboxes-scrollbox-tick {
+  margin: 0;
+}
+.js-select2-checkboxes-scrollbox-image {
+  display: inline-flex;
+  justify-content: center;
+  width: 20px;
+}
+.js-select2-checkboxes-scrollbox-image img {
+  max-height: 20px;
+  max-width: 20px;
+}
+.js-select2-checkboxes-scrollbox-image i {
+  font-size: 18px;
+}
+.js-select2-checkboxes-scrollbox-row-disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+mark {
+  background-color: #fcf8e3;
+  padding: 0 !important;
 }
 
 

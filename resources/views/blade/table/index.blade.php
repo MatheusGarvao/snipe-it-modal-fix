@@ -11,6 +11,9 @@
     'sort_order' => 'asc',
     'sort_field' => 'name',
     'aria_labelledby' => null,
+    'show_export' => true,
+    'show_columns' => true,
+    'no_matches' => null,
 ])
 
 @aware(['name'])
@@ -37,6 +40,7 @@
         'snipe-table--sticky-right-' . $fixed_right_number => (bool) $fixed_right_number,
         'snipe-table--sticky-left-' . $fixed_number => (bool) $fixed_number,
     ])
+    data-reorderable-columns="true"
     data-cookie-id-table="{{ $name }}ListingTable"
     data-id-table="{{ $name }}ListingTable"
     data-sort-order="{{ $sort_order }}"
@@ -53,6 +57,8 @@
     data-search="{{ $show_search }}"
     data-footer-style="footerStyle"
     data-show-footer="true"
+    data-show-export="{{ $show_export ? 'true' : 'false' }}"
+    data-show-columns="{{ $show_columns ? 'true' : 'false' }}"
 
     @if ($presenter)
         data-columns="{{ $presenter }}"
@@ -66,10 +72,28 @@
         data-side-pagination="server"
         data-url="{!!  $api_url !!}"
     @endif
-
+    @if ($no_matches)
+        data-empty-message="{{ $no_matches }}"
+    @endif
     data-export-options='{
         "fileName": "{{ $export_filename }}",
         "ignoreColumn": ["actions","available_actions", "image","change","checkbox","checkincheckout","icon"]
     }'>
 </table>
+
+{{-- Nukes the localStorage key dragtable persists under
+     and reloads, so bs-table rebuilds from the presenter's declared
+     order in case someone mangles their table so badly they can't untangle it --}}
+<p class="text-right small hidden-print pull-right">
+    <a
+        href="#"
+        class="text-muted hidden-print"
+        data-tooltip="true"
+        title="{{ trans('table.reset_column_order_tooltip') }}"
+        onclick="event.preventDefault(); try { localStorage.removeItem('{{ $name }}ListingTable.bs.table.reorderColumns'); } catch (e) {} window.location.reload();"
+    >
+        <x-icon type="sync" class="fa-fw"/>
+        {{ trans('table.reset_column_order') }}
+    </a>
+</p>
 

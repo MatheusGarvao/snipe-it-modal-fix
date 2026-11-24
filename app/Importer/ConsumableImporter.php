@@ -58,6 +58,7 @@ class ConsumableImporter extends ItemImporter
         $this->setItemFromCsvIfPresent($row, 'min_amt');
         $this->setItemFromCsvIfPresent($row, 'qty', 'quantity');
         $this->setItemFromCsvIfPresent($row, 'requestable');
+        $this->setItemFromCsvIfPresent($row, 'archived');
         $this->setItemFromCsvIfPresent($row, 'item_no');
 
         if ($this->csvRowHas($row, 'purchase_date')) {
@@ -159,7 +160,11 @@ class ConsumableImporter extends ItemImporter
     private function maybeCheckoutConsumable(Consumable $consumable): void
     {
         $target = $this->item['checkout_target'] ?? null;
-        if (! $target || ! ($target instanceof User)) {
+        if (! $target) {
+            return;
+        }
+
+        if (! $this->targetPermittedByContract(Consumable::class, $target, trans('general.consumable'), $consumable->name)) {
             return;
         }
 

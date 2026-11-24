@@ -58,6 +58,7 @@ class AccessoryImporter extends ItemImporter
         $this->setItemFromCsvIfPresent($row, 'min_amt');
         $this->setItemFromCsvIfPresent($row, 'qty', 'quantity');
         $this->setItemFromCsvIfPresent($row, 'requestable');
+        $this->setItemFromCsvIfPresent($row, 'archived');
 
         if ($this->csvRowHas($row, 'image')) {
             $raw = $this->findCsvMatch($row, 'image');
@@ -161,6 +162,10 @@ class AccessoryImporter extends ItemImporter
     {
         $target = $this->item['checkout_target'] ?? null;
         if (! $target) {
+            return;
+        }
+
+        if (! $this->targetPermittedByContract(Accessory::class, $target, trans('general.accessory'), $accessory->name)) {
             return;
         }
 
